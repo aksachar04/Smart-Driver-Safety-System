@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver Safety - Live monitoring</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='icons/logo.svg') }}" alt="" width="34" height="34">
+      <div><strong>Driver Safety</strong><span>Monitoring suite</span></div>
+    </div>
+
+    <nav class="nav-list" aria-label="Sections">
+      <a class="active" href="#" aria-current="page"><i class="bi bi-activity"></i> Live monitor</a>
+      <span class="soon"><i class="bi bi-clock-history"></i> Driver history <em>Soon</em></span>
+      <span class="soon"><i class="bi bi-geo-alt"></i> Trips and GPS <em>Soon</em></span>
+      <span class="soon"><i class="bi bi-sliders"></i> Settings <em>Soon</em></span>
+    </nav>
+
+    <div class="side-foot">
+      <div class="side-label">System health</div>
+      <div class="health"><span>Frame rate</span><b id="txtFps">--</b></div>
+      <div class="bar"><i id="barFps"></i></div>
+      <div class="health"><span>Latency</span><b id="txtLat">--</b></div>
+      <div class="bar"><i id="barLat"></i></div>
+      <div class="side-actions">
+        <button class="btn-ghost" id="btnMute" title="Mute alarm" aria-label="Mute alarm"><i class="bi bi-volume-up-fill"></i></button>
+        <button class="btn-ghost" id="btnReset" title="Reset session" aria-label="Reset session"><i class="bi bi-arrow-counterclockwise"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="page-head">
+      <div>
+        <h1>Live monitoring</h1>
+        <p>Real-time driver attention and fatigue detection</p>
+      </div>
+      <span class="pill" id="pillLive"><i class="bi bi-circle-fill"></i> <span id="pillText">Connecting</span></span>
+    </header>
+
+    <div id="alertBanner" class="alert-banner" role="alert" aria-live="assertive"><i class="bi bi-circle-fill"></i><span id="alertText"></span></div>
+
+    <section class="metrics">
+      <div class="metric"><span class="m-ico m-blue"><i class="bi bi-camera-video-fill"></i></span><div><span class="m-label">Camera</span><b id="cardCamera">--</b></div></div>
+      <div class="metric"><span class="m-ico m-violet"><i class="bi bi-cpu-fill"></i></span><div><span class="m-label">AI status</span><b id="cardAI">--</b></div></div>
+      <div class="metric"><span class="m-ico m-score"><i class="bi bi-shield-check"></i></span><div><span class="m-label">Safety score</span><b><span id="cardScore">100</span>%</b></div></div>
+      <div class="metric"><span class="m-ico m-amber"><i class="bi bi-person-badge-fill"></i></span><div><span class="m-label">Driver state</span><b id="cardState">--</b></div></div>
+    </section>
+
+    <section class="row g-4">
+      <div class="col-12 col-xl-8">
+        <div class="camera-card">
+          <div class="sec-head cam-head"><h2>Camera</h2><div class="cam-tags"><span class="live-tag"><i></i>Live</span><span class="chip" id="chipFps">-- FPS</span></div></div>
+          <div class="video-wrap">
+            <img id="video" src="{{ url_for('video_feed') }}" alt="Live driver camera feed with AI overlay">
+          </div>
+        </div>
+      </div>
+
+      <aside class="col-12 col-xl-4">
+        <div class="score-card">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 140 140" class="gauge" aria-hidden="true">
+              <circle class="gauge-bg" cx="70" cy="70" r="58"/>
+              <circle class="gauge-fg" id="gaugeFg" cx="70" cy="70" r="58"/>
+            </svg>
+            <div class="gauge-text"><span id="gaugeValue">100</span><small>out of 100</small></div>
+          </div>
+          <div class="score-foot"><b id="scoreBand">Safe</b><span class="chip" id="chipAlert">Normal</span></div>
+        </div>
+
+        <div class="sec-head mt-4"><h2>Signals</h2></div>
+        <div class="soft-panel"><ul class="status-list">
+          <li><span>Face detected</span><b id="stFace">--</b></li>
+          <li><span>Head direction</span><b id="stHead">--</b></li>
+          <li><span>Eyes</span><b id="stEyes">--</b></li>
+          <li><span>Mouth</span><b id="stMouth">--</b></li>
+          <li><span>Alert level</span><b id="stAlert">--</b></li>
+          <li><span>Blink count</span><b id="stBlinks">0</b></li>
+          <li><span>Yawn count</span><b id="stYawns">0</b></li>
+        </ul></div>
+      </aside>
+    </section>
+
+    <section class="row g-4 lower">
+      <div class="col-12 col-xl-7">
+        <div class="sec-head"><h2>Recent events</h2></div>
+        <div class="soft-panel"><ul class="events" id="events"><li class="empty">No events yet. Detected behaviour will be listed here.</li></ul></div>
+      </div>
+      <div class="col-12 col-xl-5">
+        <div class="sec-head"><h2>Session statistics</h2></div>
+        <div class="stats-grid">
+          <div><b id="sTime">00:00:00</b><span>Session time</span></div>
+          <div><b id="sAvg">100%</b><span>Average score</span></div>
+          <div><b id="sBlinks">0</b><span>Total blinks</span></div>
+          <div><b id="sYawns">0</b><span>Yawns</span></div>
+          <div><b id="sWarnings">0</b><span>Warnings</span></div>
+          <div><b id="sAlerts">0</b><span>Alerts</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
